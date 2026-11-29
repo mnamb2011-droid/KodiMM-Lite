@@ -39,9 +39,8 @@ class LocalMediaServer @Inject constructor(
             routing {
                 get("/") {
                     val movies = movieDao.getAllOwnedMovies()
-                    val links = movies.joinToString("
-") { m ->
-                        "<li><a href="/stream/movie/${m.id}">${m.title} (${m.year ?: ""}) [${m.primaryVideoFormat}]</a></li>"
+                    val links = movies.joinToString("\n") { m ->
+                        "<li><a href='/stream/movie/${m.id}'>${m.title} (${m.year ?: ""}) [${m.primaryVideoFormat}]</a></li>"
                     }
                     call.respondText(
                         "<html><body dir='rtl'><h2>TMM-Droid Local Media Server</h2><ul>$links</ul></body></html>",

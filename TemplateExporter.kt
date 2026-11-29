@@ -36,8 +36,7 @@ class TemplateExporter @Inject constructor() {
     fun exportMoviesJson(movies: List<MovieEntity>): String = json.encodeToString(movies)
 
     fun exportInteractiveHtmlCatalog(movies: List<MovieEntity>): String {
-        val rows = movies.joinToString("
-") { m ->
+        val rows = movies.joinToString("\n") { m ->
             """
             <tr data-res="${m.primaryVideoFormat}" data-watched="${m.watched}">
               <td><strong>${htmlEsc(m.title)}</strong><br/><small>${htmlEsc(m.originalTitle)}</small></td>
@@ -97,6 +96,6 @@ class TemplateExporter @Inject constructor() {
         """.trimIndent()
     }
 
-    private fun csvEsc(s: String): String = ""${s.replace(""", """")}""
+    private fun csvEsc(s: String): String = "\"${s.replace("\"", "\"\"")}\""
     private fun htmlEsc(s: String): String = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 }

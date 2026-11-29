@@ -40,6 +40,6 @@ Java_com_tmmdroid_ultimate_core_mediainfo_FfprobeJniBridge_nativeProbeHeader(
 
     env->ReleaseStringUTFChars(jFilePath, path);
 
-    std::string json = "{"container":"" + container + "","fileSize":" + std::to_string(fileSize) + "}";
+    std::string json = "{\"container\":\"" + container + "\",\"fileSize\":" + std::to_string(fileSize) + "}";
     return env->NewStringUTF(json.c_str());
 }
