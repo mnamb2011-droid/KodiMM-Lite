@@ -12,15 +12,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
-import com.tmmdroid.ultimate.core.model.ScraperMixConfig
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import com.tmmdroid.ultimate.core.database.prefs.AppPreferencesState
+import com.tmmdroid.ultimate.core.database.prefs.TmmSettingsRepository
 import com.tmmdroid.ultimate.core.ui.TmmDroidTheme
 import com.tmmdroid.ultimate.feature.movies.MoviesScreen
 import com.tmmdroid.ultimate.feature.moviesets.MovieSetsScreen
 import com.tmmdroid.ultimate.feature.renamer.RenamerScreen
 import com.tmmdroid.ultimate.feature.settings.SettingsScreen
+import com.tmmdroid.ultimate.feature.tasks.LibraryScanWorker
 import com.tmmdroid.ultimate.feature.tasks.TasksScreen
 import com.tmmdroid.ultimate.feature.tvshows.TvShowsScreen
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 private enum class TmmDestination(val labelRes: Int, val icon: ImageVector) {
     MOVIES(R.string.nav_movies, Icons.Default.Movie),
@@ -33,15 +39,25 @@ private enum class TmmDestination(val labelRes: Int, val icon: ImageVector) {
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+
+    @Inject
+    lateinit var settingsRepo: TmmSettingsRepository
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            var isRtl by remember { mutableStateOf(true) }
+            val prefs by settingsRepo.preferences.collectAsStateWithLifecycle(initialValue = AppPreferencesState())
             var currentTab by remember { mutableStateOf(TmmDestination.MOVIES) }
             val screenWidthDp = LocalConfiguration.current.screenWidthDp
             val isExpanded = screenWidthDp >= 720
 
-            TmmDroidTheme(isRtl = isRtl) {
+            val triggerScan = {
+                WorkManager.getInstance(applicationContext)
+                    .enqueue(OneTimeWorkRequestBuilder<LibraryScanWorker>().build())
+                currentTab = TmmDestination.TASKS
+            }
+
+            TmmDroidTheme(isRtl = prefs.isRtl) {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     if (isExpanded) {
                         Row(modifier = Modifier.fillMaxSize()) {
@@ -56,7 +72,12 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
                             Box(modifier = Modifier.weight(1f)) {
-                                TmmTabContent(currentTab, isExpanded, isRtl) { isRtl = !isRtl }
+                                TmmTabContent(
+                                    tab = currentTab,
+                                    isExpanded = isExpanded,
+                                    onOpenSettings = { currentTab = TmmDestination.SETTINGS },
+                                    onStartScan = triggerScan
+                                )
                             }
                         }
                     } else {
@@ -75,7 +96,12 @@ class MainActivity : ComponentActivity() {
                             }
                         ) { padding ->
                             Box(modifier = Modifier.padding(padding).fillMaxSize()) {
-                                TmmTabContent(currentTab, isExpanded, isRtl) { isRtl = !isRtl }
+                                TmmTabContent(
+                                    tab = currentTab,
+                                    isExpanded = isExpanded,
+                                    onOpenSettings = { currentTab = TmmDestination.SETTINGS },
+                                    onStartScan = triggerScan
+                                )
                             }
                         }
                     }
@@ -89,15 +115,19 @@ class MainActivity : ComponentActivity() {
 private fun TmmTabContent(
     tab: TmmDestination,
     isExpanded: Boolean,
-    isRtl: Boolean,
-    onToggleLanguage: () -> Unit
+    onOpenSettings: () -> Unit,
+    onStartScan: () -> Unit
 ) {
     when (tab) {
-        TmmDestination.MOVIES -> MoviesScreen(isExpandedScreen = isExpanded, scraperConfig = ScraperMixConfig())
+        TmmDestination.MOVIES -> MoviesScreen(
+            isExpandedScreen = isExpanded,
+            onOpenSettings = onOpenSettings,
+            onStartScan = onStartScan
+        )
         TmmDestination.SETS -> MovieSetsScreen()
         TmmDestination.TV -> TvShowsScreen()
         TmmDestination.RENAMER -> RenamerScreen()
         TmmDestination.TASKS -> TasksScreen()
-        TmmDestination.SETTINGS -> SettingsScreen(isRtl = isRtl, onToggleLanguage = onToggleLanguage)
+        TmmDestination.SETTINGS -> SettingsScreen()
     }
 }

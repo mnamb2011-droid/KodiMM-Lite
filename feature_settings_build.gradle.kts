@@ -26,6 +26,7 @@ dependencies {
     implementation(project(":core:server"))
     implementation(project(":core:sync"))
     implementation(libs.androidx.datastore.preferences)
+    implementation(libs.androidx.activity.compose)
     
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.bundles.compose)

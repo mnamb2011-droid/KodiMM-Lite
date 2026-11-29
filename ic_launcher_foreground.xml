@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Cinema Clapperboard Body -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M26,42h56a4,4 0,0 1,4 4v32a6,6 0,0 1,-6 6H28a6,6 0,0 1,-6 -6V46a4,4 0,0 1,4 -4z" />
+    <!-- Top Clapper Bar -->
+    <path
+        android:fillColor="#818CF8"
+        android:pathData="M24,33l56,-10l2,11l-56,10z" />
+    <!-- Play Triangle -->
+    <path
+        android:fillColor="#0B1120"
+        android:pathData="M47,53v20l18,-10z" />
+</vector>
