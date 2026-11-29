@@ -24,6 +24,7 @@ dependencies {
     implementation(project(":core:ui"))
     
     implementation(project(":core:renamer"))
+    implementation(project(":core:vfs"))
     implementation(project(":core:server"))
     
     implementation(platform(libs.androidx.compose.bom))
