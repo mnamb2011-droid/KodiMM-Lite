@@ -93,3 +93,12 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
 }
+
+configurations.all {
+    resolutionStrategy.eachDependency {
+        if (requested.group == "org.bouncycastle" && requested.name.endsWith("-jdk18on")) {
+            useVersion("1.84")
+            because("Align BouncyCastle bcprov/bcutil/bcpkix versions across SMBJ and SSHJ")
+        }
+    }
+}
