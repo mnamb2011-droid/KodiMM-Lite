@@ -1,0 +1,161 @@
+name: Build TMM-Droid Ultimate APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Reconstruct Multi-Module Android Project Structure
+        run: |
+          mkdir -p "app"
+          mkdir -p "app/src/main"
+          mkdir -p "app/src/main/kotlin/com/tmmdroid/ultimate"
+          mkdir -p "app/src/main/res/values"
+          mkdir -p "app/src/main/res/values-ar"
+          mkdir -p "core/database"
+          mkdir -p "core/database/src/main/kotlin/com/tmmdroid/ultimate/core/database"
+          mkdir -p "core/database/src/main/kotlin/com/tmmdroid/ultimate/core/database/converter"
+          mkdir -p "core/database/src/main/kotlin/com/tmmdroid/ultimate/core/database/dao"
+          mkdir -p "core/database/src/main/kotlin/com/tmmdroid/ultimate/core/database/di"
+          mkdir -p "core/database/src/main/kotlin/com/tmmdroid/ultimate/core/database/entity"
+          mkdir -p "core/database/src/main/kotlin/com/tmmdroid/ultimate/core/database/relation"
+          mkdir -p "core/mediainfo"
+          mkdir -p "core/mediainfo/src/main/cpp"
+          mkdir -p "core/mediainfo/src/main/kotlin/com/tmmdroid/ultimate/core/mediainfo"
+          mkdir -p "core/model"
+          mkdir -p "core/model/src/main/kotlin/com/tmmdroid/ultimate/core/model"
+          mkdir -p "core/nfo"
+          mkdir -p "core/nfo/src/main/kotlin/com/tmmdroid/ultimate/core/nfo"
+          mkdir -p "core/renamer"
+          mkdir -p "core/renamer/src/main/kotlin/com/tmmdroid/ultimate/core/renamer"
+          mkdir -p "core/scraper"
+          mkdir -p "core/scraper/src/main/kotlin/com/tmmdroid/ultimate/core/scraper"
+          mkdir -p "core/server"
+          mkdir -p "core/server/src/main/kotlin/com/tmmdroid/ultimate/core/server"
+          mkdir -p "core/subtitles"
+          mkdir -p "core/subtitles/src/main/kotlin/com/tmmdroid/ultimate/core/subtitles"
+          mkdir -p "core/sync"
+          mkdir -p "core/sync/src/main/kotlin/com/tmmdroid/ultimate/core/sync"
+          mkdir -p "core/ui"
+          mkdir -p "core/ui/src/main/kotlin/com/tmmdroid/ultimate/core/ui"
+          mkdir -p "core/vfs"
+          mkdir -p "core/vfs/src/main/kotlin/com/tmmdroid/ultimate/core/vfs"
+          mkdir -p "feature/movies"
+          mkdir -p "feature/movies/src/main/kotlin/com/tmmdroid/ultimate/feature/movies"
+          mkdir -p "feature/moviesets"
+          mkdir -p "feature/moviesets/src/main/kotlin/com/tmmdroid/ultimate/feature/moviesets"
+          mkdir -p "feature/renamer"
+          mkdir -p "feature/renamer/src/main/kotlin/com/tmmdroid/ultimate/feature/renamer"
+          mkdir -p "feature/settings"
+          mkdir -p "feature/settings/src/main/kotlin/com/tmmdroid/ultimate/feature/settings"
+          mkdir -p "feature/tasks"
+          mkdir -p "feature/tasks/src/main/kotlin/com/tmmdroid/ultimate/feature/tasks"
+          mkdir -p "feature/tvshows"
+          mkdir -p "feature/tvshows/src/main/kotlin/com/tmmdroid/ultimate/feature/tvshows"
+          mkdir -p "gradle"
+          [ -f "AndroidManifest.xml" ] && mv "AndroidManifest.xml" "app/src/main/AndroidManifest.xml"
+          [ -f "CMakeLists.txt" ] && mv "CMakeLists.txt" "core/mediainfo/src/main/cpp/CMakeLists.txt"
+          [ -f "DataSourceEntity.kt" ] && mv "DataSourceEntity.kt" "core/database/src/main/kotlin/com/tmmdroid/ultimate/core/database/entity/DataSourceEntity.kt"
+          [ -f "DatabaseModule.kt" ] && mv "DatabaseModule.kt" "core/database/src/main/kotlin/com/tmmdroid/ultimate/core/database/di/DatabaseModule.kt"
+          [ -f "DatabaseRelations.kt" ] && mv "DatabaseRelations.kt" "core/database/src/main/kotlin/com/tmmdroid/ultimate/core/database/relation/DatabaseRelations.kt"
+          [ -f "DomainModels.kt" ] && mv "DomainModels.kt" "core/model/src/main/kotlin/com/tmmdroid/ultimate/core/model/DomainModels.kt"
+          [ -f "FfprobeJniBridge.kt" ] && mv "FfprobeJniBridge.kt" "core/mediainfo/src/main/kotlin/com/tmmdroid/ultimate/core/mediainfo/FfprobeJniBridge.kt"
+          [ -f "LibraryScanWorker.kt" ] && mv "LibraryScanWorker.kt" "feature/tasks/src/main/kotlin/com/tmmdroid/ultimate/feature/tasks/LibraryScanWorker.kt"
+          [ -f "LibraryScanner.kt" ] && mv "LibraryScanner.kt" "core/vfs/src/main/kotlin/com/tmmdroid/ultimate/core/vfs/LibraryScanner.kt"
+          [ -f "LiveConsoleLogger.kt" ] && mv "LiveConsoleLogger.kt" "core/server/src/main/kotlin/com/tmmdroid/ultimate/core/server/LiveConsoleLogger.kt"
+          [ -f "LocalMediaServer.kt" ] && mv "LocalMediaServer.kt" "core/server/src/main/kotlin/com/tmmdroid/ultimate/core/server/LocalMediaServer.kt"
+          [ -f "LocalVfsClient.kt" ] && mv "LocalVfsClient.kt" "core/vfs/src/main/kotlin/com/tmmdroid/ultimate/core/vfs/LocalVfsClient.kt"
+          [ -f "MainActivity.kt" ] && mv "MainActivity.kt" "app/src/main/kotlin/com/tmmdroid/ultimate/MainActivity.kt"
+          [ -f "MediaBadges.kt" ] && mv "MediaBadges.kt" "core/ui/src/main/kotlin/com/tmmdroid/ultimate/core/ui/MediaBadges.kt"
+          [ -f "MediaEnums.kt" ] && mv "MediaEnums.kt" "core/model/src/main/kotlin/com/tmmdroid/ultimate/core/model/MediaEnums.kt"
+          [ -f "MediaFileEntities.kt" ] && mv "MediaFileEntities.kt" "core/database/src/main/kotlin/com/tmmdroid/ultimate/core/database/entity/MediaFileEntities.kt"
+          [ -f "MediaInfoEngine.kt" ] && mv "MediaInfoEngine.kt" "core/mediainfo/src/main/kotlin/com/tmmdroid/ultimate/core/mediainfo/MediaInfoEngine.kt"
+          [ -f "MetadataSupportEntities.kt" ] && mv "MetadataSupportEntities.kt" "core/database/src/main/kotlin/com/tmmdroid/ultimate/core/database/entity/MetadataSupportEntities.kt"
+          [ -f "MovieEntities.kt" ] && mv "MovieEntities.kt" "core/database/src/main/kotlin/com/tmmdroid/ultimate/core/database/entity/MovieEntities.kt"
+          [ -f "MovieSetsScreen.kt" ] && mv "MovieSetsScreen.kt" "feature/moviesets/src/main/kotlin/com/tmmdroid/ultimate/feature/moviesets/MovieSetsScreen.kt"
+          [ -f "MoviesScreen.kt" ] && mv "MoviesScreen.kt" "feature/movies/src/main/kotlin/com/tmmdroid/ultimate/feature/movies/MoviesScreen.kt"
+          [ -f "MoviesViewModel.kt" ] && mv "MoviesViewModel.kt" "feature/movies/src/main/kotlin/com/tmmdroid/ultimate/feature/movies/MoviesViewModel.kt"
+          [ -f "NfoXmlParser.kt" ] && mv "NfoXmlParser.kt" "core/nfo/src/main/kotlin/com/tmmdroid/ultimate/core/nfo/NfoXmlParser.kt"
+          [ -f "NfoXmlWriter.kt" ] && mv "NfoXmlWriter.kt" "core/nfo/src/main/kotlin/com/tmmdroid/ultimate/core/nfo/NfoXmlWriter.kt"
+          [ -f "OpenSubtitlesHashCalculator.kt" ] && mv "OpenSubtitlesHashCalculator.kt" "core/subtitles/src/main/kotlin/com/tmmdroid/ultimate/core/subtitles/OpenSubtitlesHashCalculator.kt"
+          [ -f "OperationsEntities.kt" ] && mv "OperationsEntities.kt" "core/database/src/main/kotlin/com/tmmdroid/ultimate/core/database/entity/OperationsEntities.kt"
+          [ -f "RateLimiterAndCache.kt" ] && mv "RateLimiterAndCache.kt" "core/scraper/src/main/kotlin/com/tmmdroid/ultimate/core/scraper/RateLimiterAndCache.kt"
+          [ -f "RenamerScreen.kt" ] && mv "RenamerScreen.kt" "feature/renamer/src/main/kotlin/com/tmmdroid/ultimate/feature/renamer/RenamerScreen.kt"
+          [ -f "RenamerService.kt" ] && mv "RenamerService.kt" "core/renamer/src/main/kotlin/com/tmmdroid/ultimate/core/renamer/RenamerService.kt"
+          [ -f "SafVfsClient.kt" ] && mv "SafVfsClient.kt" "core/vfs/src/main/kotlin/com/tmmdroid/ultimate/core/vfs/SafVfsClient.kt"
+          [ -f "ScraperClients.kt" ] && mv "ScraperClients.kt" "core/scraper/src/main/kotlin/com/tmmdroid/ultimate/core/scraper/ScraperClients.kt"
+          [ -f "ScraperNetworkModule.kt" ] && mv "ScraperNetworkModule.kt" "core/scraper/src/main/kotlin/com/tmmdroid/ultimate/core/scraper/ScraperNetworkModule.kt"
+          [ -f "SettingsScreen.kt" ] && mv "SettingsScreen.kt" "feature/settings/src/main/kotlin/com/tmmdroid/ultimate/feature/settings/SettingsScreen.kt"
+          [ -f "SftpVfsClient.kt" ] && mv "SftpVfsClient.kt" "core/vfs/src/main/kotlin/com/tmmdroid/ultimate/core/vfs/SftpVfsClient.kt"
+          [ -f "SmbVfsClient.kt" ] && mv "SmbVfsClient.kt" "core/vfs/src/main/kotlin/com/tmmdroid/ultimate/core/vfs/SmbVfsClient.kt"
+          [ -f "SubtitleEngine.kt" ] && mv "SubtitleEngine.kt" "core/subtitles/src/main/kotlin/com/tmmdroid/ultimate/core/subtitles/SubtitleEngine.kt"
+          [ -f "TasksScreen.kt" ] && mv "TasksScreen.kt" "feature/tasks/src/main/kotlin/com/tmmdroid/ultimate/feature/tasks/TasksScreen.kt"
+          [ -f "TemplateExporter.kt" ] && mv "TemplateExporter.kt" "core/sync/src/main/kotlin/com/tmmdroid/ultimate/core/sync/TemplateExporter.kt"
+          [ -f "TmmApplication.kt" ] && mv "TmmApplication.kt" "app/src/main/kotlin/com/tmmdroid/ultimate/TmmApplication.kt"
+          [ -f "TmmDaos.kt" ] && mv "TmmDaos.kt" "core/database/src/main/kotlin/com/tmmdroid/ultimate/core/database/dao/TmmDaos.kt"
+          [ -f "TmmDatabase.kt" ] && mv "TmmDatabase.kt" "core/database/src/main/kotlin/com/tmmdroid/ultimate/core/database/TmmDatabase.kt"
+          [ -f "TmmTheme.kt" ] && mv "TmmTheme.kt" "core/ui/src/main/kotlin/com/tmmdroid/ultimate/core/ui/TmmTheme.kt"
+          [ -f "TmmTypeConverters.kt" ] && mv "TmmTypeConverters.kt" "core/database/src/main/kotlin/com/tmmdroid/ultimate/core/database/converter/TmmTypeConverters.kt"
+          [ -f "TokenPatternEngine.kt" ] && mv "TokenPatternEngine.kt" "core/renamer/src/main/kotlin/com/tmmdroid/ultimate/core/renamer/TokenPatternEngine.kt"
+          [ -f "TraktSyncClient.kt" ] && mv "TraktSyncClient.kt" "core/sync/src/main/kotlin/com/tmmdroid/ultimate/core/sync/TraktSyncClient.kt"
+          [ -f "TvShowEntities.kt" ] && mv "TvShowEntities.kt" "core/database/src/main/kotlin/com/tmmdroid/ultimate/core/database/entity/TvShowEntities.kt"
+          [ -f "TvShowsScreen.kt" ] && mv "TvShowsScreen.kt" "feature/tvshows/src/main/kotlin/com/tmmdroid/ultimate/feature/tvshows/TvShowsScreen.kt"
+          [ -f "UniversalScraperOrchestrator.kt" ] && mv "UniversalScraperOrchestrator.kt" "core/scraper/src/main/kotlin/com/tmmdroid/ultimate/core/scraper/UniversalScraperOrchestrator.kt"
+          [ -f "VfsClient.kt" ] && mv "VfsClient.kt" "core/vfs/src/main/kotlin/com/tmmdroid/ultimate/core/vfs/VfsClient.kt"
+          [ -f "VfsRouter.kt" ] && mv "VfsRouter.kt" "core/vfs/src/main/kotlin/com/tmmdroid/ultimate/core/vfs/VfsRouter.kt"
+          [ -f "WebDavVfsClient.kt" ] && mv "WebDavVfsClient.kt" "core/vfs/src/main/kotlin/com/tmmdroid/ultimate/core/vfs/WebDavVfsClient.kt"
+          [ -f "app_build.gradle.kts" ] && mv "app_build.gradle.kts" "app/build.gradle.kts"
+          [ -f "core_database_build.gradle.kts" ] && mv "core_database_build.gradle.kts" "core/database/build.gradle.kts"
+          [ -f "core_mediainfo_build.gradle.kts" ] && mv "core_mediainfo_build.gradle.kts" "core/mediainfo/build.gradle.kts"
+          [ -f "core_model_build.gradle.kts" ] && mv "core_model_build.gradle.kts" "core/model/build.gradle.kts"
+          [ -f "core_nfo_build.gradle.kts" ] && mv "core_nfo_build.gradle.kts" "core/nfo/build.gradle.kts"
+          [ -f "core_renamer_build.gradle.kts" ] && mv "core_renamer_build.gradle.kts" "core/renamer/build.gradle.kts"
+          [ -f "core_scraper_build.gradle.kts" ] && mv "core_scraper_build.gradle.kts" "core/scraper/build.gradle.kts"
+          [ -f "core_server_build.gradle.kts" ] && mv "core_server_build.gradle.kts" "core/server/build.gradle.kts"
+          [ -f "core_subtitles_build.gradle.kts" ] && mv "core_subtitles_build.gradle.kts" "core/subtitles/build.gradle.kts"
+          [ -f "core_sync_build.gradle.kts" ] && mv "core_sync_build.gradle.kts" "core/sync/build.gradle.kts"
+          [ -f "core_ui_build.gradle.kts" ] && mv "core_ui_build.gradle.kts" "core/ui/build.gradle.kts"
+          [ -f "core_vfs_build.gradle.kts" ] && mv "core_vfs_build.gradle.kts" "core/vfs/build.gradle.kts"
+          [ -f "feature_movies_build.gradle.kts" ] && mv "feature_movies_build.gradle.kts" "feature/movies/build.gradle.kts"
+          [ -f "feature_moviesets_build.gradle.kts" ] && mv "feature_moviesets_build.gradle.kts" "feature/moviesets/build.gradle.kts"
+          [ -f "feature_renamer_build.gradle.kts" ] && mv "feature_renamer_build.gradle.kts" "feature/renamer/build.gradle.kts"
+          [ -f "feature_settings_build.gradle.kts" ] && mv "feature_settings_build.gradle.kts" "feature/settings/build.gradle.kts"
+          [ -f "feature_tasks_build.gradle.kts" ] && mv "feature_tasks_build.gradle.kts" "feature/tasks/build.gradle.kts"
+          [ -f "feature_tvshows_build.gradle.kts" ] && mv "feature_tvshows_build.gradle.kts" "feature/tvshows/build.gradle.kts"
+          [ -f "ffprobe_jni.cpp" ] && mv "ffprobe_jni.cpp" "core/mediainfo/src/main/cpp/ffprobe_jni.cpp"
+          [ -f "libs.versions.toml" ] && mv "libs.versions.toml" "gradle/libs.versions.toml"
+          [ -f "proguard-rules.pro" ] && mv "proguard-rules.pro" "app/proguard-rules.pro"
+          [ -f "values_ar_strings.xml" ] && mv "values_ar_strings.xml" "app/src/main/res/values-ar/strings.xml"
+          [ -f "values_strings.xml" ] && mv "values_strings.xml" "app/src/main/res/values/strings.xml"
+          [ -f "values_themes.xml" ] && mv "values_themes.xml" "app/src/main/res/values/themes.xml"
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Build Debug APK
+        run: gradle :app:assembleDebug --stacktrace --no-daemon
+
+      - name: Upload Debug APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TMM-Droid-Ultimate-debug-apk
+          path: app/build/outputs/apk/debug/*.apk

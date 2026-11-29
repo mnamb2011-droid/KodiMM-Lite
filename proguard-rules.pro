@@ -1,0 +1,7 @@
+-keepattributes *Annotation*
+-keep class com.tmmdroid.ultimate.core.model.** { *; }
+-keep class com.tmmdroid.ultimate.core.database.entity.** { *; }
+-dontwarn com.hierynomus.**
+-dontwarn net.schmizz.**
+-dontwarn org.bouncycastle.**
+-dontwarn com.thegrizzlylabs.**

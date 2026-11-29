@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">TMM-Droid Ultimate</string>
+    <string name="nav_movies">Movies</string>
+    <string name="nav_sets">Sets</string>
+    <string name="nav_tv">TV Shows</string>
+    <string name="nav_renamer">Renamer</string>
+    <string name="nav_tasks">Tasks</string>
+    <string name="nav_settings">Settings</string>
+</resources>
